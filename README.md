@@ -8,12 +8,16 @@ Kinloop is the working name for a teen-focused social product concept. This repo
 - Interest-based communities with local join/leave interactions
 - Shared Moments prompt and sample community collection
 - Profile privacy and wellbeing preview
+- Short-video preview with native playback controls
+- Local-only video selection for testing a clip without uploading it
+- Demo video likes and comments that are not sent to a server
 - Messaging placeholder that explains required safety controls
 - PWA manifest and app icon
 
 ## Not connected yet
 - No real user registration, age assurance, authentication or database
-- No real messaging, uploads, notifications or moderation service
+- No real messaging, public video uploads, video storage, publishing, notifications or moderation service
+- A selected video is previewed locally in the browser only; demo likes/comments and report notices are not submitted to a backend
 - No Stripe checkout or payment processing
 - Demo posts and interactions are held in local app state and reset on refresh
 
