@@ -1,0 +1,9 @@
+{
+  "name": "Kinloop — Find your people",
+  "short_name": "Kinloop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fc",
+  "theme_color": "#f6f7fc",
+  "description": "A calmer social space for shared interests and small moments."
+}
