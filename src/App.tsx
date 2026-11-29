@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-type Tab = "Home" | "Moments" | "Communities" | "Inbox" | "Profile";
+type Tab = "Home" | "Videos" | "Moments" | "Communities" | "Inbox" | "Profile";
 type Post = {
   id: number;
   author: string;
@@ -25,10 +25,10 @@ const circles = [
   { name: "Game makers", category: "Games & technology", members: "980", icon: "⌘", tone: "blue", description: "Talk game ideas, prototypes and creative coding." }
 ];
 
-const nav: Tab[] = ["Home", "Moments", "Communities", "Inbox", "Profile"];
+const nav: Tab[] = ["Home", "Videos", "Moments", "Communities", "Inbox", "Profile"];
 
 function Icon({ name }: { name: Tab }) {
-  const glyph: Record<Tab, string> = { Home: "⌂", Moments: "✧", Communities: "◈", Inbox: "▤", Profile: "○" };
+  const glyph: Record<Tab, string> = { Home: "⌂", Videos: "▶", Moments: "✧", Communities: "◈", Inbox: "▤", Profile: "○" };
   return <span className="nav-glyph" aria-hidden="true">{glyph[name]}</span>;
 }
 
@@ -47,6 +47,26 @@ export default function App() {
   const [momentAdded, setMomentAdded] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
   const [quiet, setQuiet] = useState(true);
+  const [videoLiked, setVideoLiked] = useState(false);
+  const [videoComment, setVideoComment] = useState("");
+  const [videoComments, setVideoComments] = useState<string[]>(["A nice little pause in the day."]);
+  const [localVideoUrl, setLocalVideoUrl] = useState<string | null>(null);
+  const [localVideoName, setLocalVideoName] = useState("");
+  const [videoNotice, setVideoNotice] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+    };
+  }, [localVideoUrl]);
+
+  function addVideoComment() {
+    const comment = videoComment.trim();
+    if (!comment) return;
+    setVideoComments((current) => [comment, ...current]);
+    setVideoComment("");
+    setVideoNotice("Your demo comment is visible only in this browser session.");
+  }
 
   const visiblePosts = useMemo(
     () => posts.filter((p) => (p.body + p.author + p.topic).toLowerCase().includes(search.toLowerCase())),
@@ -122,6 +142,76 @@ export default function App() {
               </aside>
             </div>
           </>}
+
+          {tab === "Videos" && <section className="page video-page">
+            <p className="eyebrow">WATCH, MAKE & SHARE</p>
+            <h1>Short videos <em>preview.</em></h1>
+            <p className="intro">A calmer place for creative clips, tiny tutorials and moments worth sharing.</p>
+            <div className="video-safety-banner"><strong>Preview mode</strong><span>Only the sample clip and a video you choose on this device are shown. Nothing is uploaded or published.</span></div>
+            <div className="video-layout">
+              <article className="panel video-feature">
+                <div className="video-player-wrap">
+                  <video key={localVideoUrl || "sample"} className="video-player" controls playsInline preload="metadata" aria-label="Short video preview">
+                    <source src={localVideoUrl || "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"} type="video/mp4" />
+                    Your browser does not support video playback.
+                  </video>
+                </div>
+                <div className="video-details">
+                  <span className="video-tag">{localVideoUrl ? "LOCAL DEVICE PREVIEW" : "SAMPLE CLIP · CC0"}</span>
+                  <h2>{localVideoName || "A little nature break"}</h2>
+                  <p>{localVideoUrl ? "This file is being previewed locally. It has not been sent to Kinloop." : "A short demonstration clip showing how a video post can look in Kinloop. Sample video from MDN's CC0 media collection."}</p>
+                  <div className="video-actions">
+                    <button className={videoLiked ? "liked" : ""} onClick={() => setVideoLiked(!videoLiked)}>{videoLiked ? "♥ Liked" : "♡ Like"} · {videoLiked ? 1 : 0}</button>
+                    <button onClick={() => document.getElementById("video-comment-input")?.focus()}>◯ Comment · {videoComments.length}</button>
+                    <button onClick={() => setVideoNotice("The reporting flow is a preview only. Reports will need a secure backend and human review before launch.")}>⚑ Safety</button>
+                  </div>
+                </div>
+              </article>
+              <aside className="video-side">
+                <div className="panel video-upload-panel">
+                  <span className="video-side-icon">＋</span>
+                  <p className="eyebrow">TRY A CLIP</p>
+                  <h3>Preview a video from your device</h3>
+                  <p>Choose a video to test the player on your phone or computer. It stays in this browser and is not sent to a server.</p>
+                  <label className="video-file-label">Choose a video
+                    <input className="video-file-input" type="file" accept="video/*" aria-label="Choose a video stored on this device" onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      if (!file) return;
+                      if (!file.type.startsWith("video/")) {
+                        setVideoNotice("Choose a video file to preview.");
+                      } else if (file.size > 80 * 1024 * 1024) {
+                        setVideoNotice("For this local preview, choose a video smaller than 80 MB.");
+                      } else {
+                        setLocalVideoUrl(URL.createObjectURL(file));
+                        setLocalVideoName(file.name);
+                        setVideoNotice("Local preview ready. Your video has not been uploaded or published.");
+                      }
+                      event.currentTarget.value = "";
+                    }} />
+                  </label>
+                  {localVideoUrl && <button className="video-reset" onClick={() => { setLocalVideoUrl(null); setLocalVideoName(""); setVideoNotice("Showing the sample clip again."); }}>Back to sample clip</button>}
+                  <small>Local preview only · No account · No public post</small>
+                </div>
+                <div className="panel video-prompt-panel">
+                  <p className="eyebrow">VIDEO IDEAS</p>
+                  <h3>Make something worth sharing.</h3>
+                  <div className="video-prompt"><span>01</span><p>Show how you made something</p></div>
+                  <div className="video-prompt"><span>02</span><p>Teach one small thing you know</p></div>
+                  <div className="video-prompt"><span>03</span><p>Share a creative process</p></div>
+                  <small>Public uploads will stay disabled until Kinloop's safety systems are ready.</small>
+                </div>
+              </aside>
+            </div>
+            <section className="panel video-comments-panel">
+              <div className="video-comments-heading"><div><h3>Conversation</h3><small>Demo comments are stored only in this page session.</small></div><span>{videoComments.length} comments</span></div>
+              <div className="video-comment-compose">
+                <input id="video-comment-input" value={videoComment} maxLength={180} onChange={(event) => setVideoComment(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addVideoComment(); }} placeholder="Write a kind comment..." aria-label="Write a demo comment" />
+                <button className="primary" disabled={!videoComment.trim()} onClick={addVideoComment}>Add comment</button>
+              </div>
+              <div className="video-comment-list">{videoComments.map((comment, index) => <div className="video-comment" key={index}><Avatar initials={index === 0 && comment === "A nice little pause in the day." ? "AK" : "Y"} tone="violet" /><p>{comment}<small>{index === 0 && comment === "A nice little pause in the day." ? "Sample community comment" : "Your demo comment"}</small></p></div>)}</div>
+              {videoNotice && <p className="video-notice" role="status">{videoNotice}</p>}
+            </section>
+          </section>}
 
           {tab === "Moments" && <section className="page"><p className="eyebrow">MAKE SOMETHING TOGETHER</p><h1>Shared <em>Moments.</em></h1><p className="intro">Little contributions, gathered into something bigger. No rankings. No pressure.</p><div className="panel feature"><div className="moment-number"><b>128</b><small>little moments<br />and counting</small></div><div><p className="eyebrow">OPEN THIS WEEK</p><h2>What’s one tiny thing that made your week better?</h2><p>Share a song, a kind message, a new idea or a quiet afternoon.</p>{momentAdded ? <div className="success">✓ Your demo moment is in the collection.</div> : <><textarea value={moment} maxLength={180} onChange={(e) => setMoment(e.target.value)} placeholder="My tiny moment was..." /><button className="primary" disabled={!moment.trim()} onClick={() => setMomentAdded(true)}>Contribute a moment ↗</button></>}</div></div><div className="section-title lower"><div><p className="eyebrow">COMMUNITY COLLECTION</p><h2>Moments from the week</h2></div><small className="sample-pill">Sample content</small></div><div className="quote-grid"><div className="panel quote"><b>“</b><p>My little brother showed me a drawing he had been working on for days.</p><small>Shared by a community member</small></div><div className="panel quote mint-bg"><b>“</b><p>Finally understood a tricky question after explaining it to a friend.</p><small>Shared by a community member</small></div><div className="panel quote peach-bg"><b>“</b><p>Walked home with my favourite playlist and no rush.</p><small>Shared by a community member</small></div></div></section>}
 
