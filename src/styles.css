@@ -50,7 +50,7 @@
 .video-file-label{position:relative;display:block;text-align:center;padding:10px;border-radius:9px;background:#625ce2;color:white;font-size:9px;font-weight:700;cursor:pointer}
 .video-file-label:hover{background:#514bc9}
 .video-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.video-file-input:focus-visible+span{outline:3px solid #aaa5ff}
+.video-file-label:focus-within{outline:3px solid #aaa5ff;outline-offset:2px}
 .video-upload-panel>small,.video-prompt-panel>small{display:block;margin-top:10px;font-size:8px;line-height:1.6;color:#a0a3b2}
 .video-reset{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #e7e6f4;border-radius:8px;background:#fff;color:#625ce0;font-size:8px;font-weight:700}
 .video-prompt{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #f0f0f5}
